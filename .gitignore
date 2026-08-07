@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Publishing token. Never commit this - a repo-scoped token can rewrite or
+# delete every repository on the account, not just this one.
+.env
+.env.local
+*.token

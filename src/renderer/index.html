@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<!-- Locked to what the launcher uses. file: is listed for images because the
+     logo lives outside this folder and 'self' is opaque under file:. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' file: data:; style-src 'self'; script-src 'self';" />
+<title>Monolith Launcher</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand">
+    <img src="../../assets/Monolith.png" alt="" />
+    <div>
+      <strong>MONOLITH</strong>
+      <span id="railVersion">launcher</span>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav is-active" data-page="play"><i data-icon="play"></i><span>Play</span></button>
+    <button class="nav" data-page="mod"><i data-icon="package"></i><span>Mod</span></button>
+    <button class="nav" data-page="account"><i data-icon="key"></i><span>Account</span></button>
+    <button class="nav" data-page="settings"><i data-icon="sliders"></i><span>Settings</span></button>
+    <button class="nav" data-page="about"><i data-icon="info"></i><span>About</span></button>
+  </nav>
+
+  <div class="rail-foot">
+    <!-- Launcher self-update. Stays hidden unless there is something to say,
+         so the usual "you are up to date" case adds no clutter. -->
+    <div id="selfUpdate" class="pill selfupdate" hidden>
+      <i data-icon="download" data-size="14"></i>
+      <span id="selfUpdateText">Checking...</span>
+      <button id="selfUpdateBtn" class="mini" hidden>Restart</button>
+    </div>
+    <div id="railState" class="pill"><i data-icon="alert" data-size="14"></i><span>Not checked</span></div>
+  </div>
+</aside>
+
+<main>
+
+  <!-- ---------------------------------------------------------------- PLAY -->
+  <section class="page is-active" id="page-play">
+    <header class="page-head">
+      <h1>Play</h1>
+      <p>Checks your key, updates the mod, starts the game.</p>
+    </header>
+
+    <div class="hero">
+      <div class="hero-art"><img src="../../assets/Monolith.png" alt="" /></div>
+      <div class="hero-body">
+        <div id="heroRole" class="badge hidden"><i data-icon="shield" data-size="14"></i><span></span></div>
+        <h2 id="heroTitle">Ready when you are</h2>
+        <p id="heroSub" class="muted">Mod status unknown</p>
+        <button id="play" class="primary lg"><i data-icon="play"></i><span>PLAY</span></button>
+      </div>
+    </div>
+
+    <div id="status" class="status">
+      <i data-icon="info" data-size="16"></i><span id="statusText">Idle.</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><i data-icon="package" data-size="16"></i><h3>Mod</h3></div>
+        <p id="cardMod" class="muted">—</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><i data-icon="key" data-size="16"></i><h3>Key</h3></div>
+        <p id="cardKey" class="muted">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------------- MOD -->
+  <section class="page" id="page-mod">
+    <header class="page-head">
+      <h1>Mod</h1>
+      <p>Which build is installed, and what is available.</p>
+    </header>
+
+    <div class="grid-2">
+      <div class="card stat">
+        <span class="label">Installed</span>
+        <strong id="modInstalled">—</strong>
+      </div>
+      <div class="card stat">
+        <span class="label">Latest release</span>
+        <strong id="modLatest">—</strong>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="modCheck" class="ghost"><i data-icon="search"></i><span>Check now</span></button>
+      <button id="modInstall" class="primary"><i data-icon="download"></i><span>Install update</span></button>
+      <button id="modFolder" class="ghost"><i data-icon="folder"></i><span>Open mod folder</span></button>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="info" data-size="16"></i><h3>Release notes</h3></div>
+      <pre id="modNotes" class="notes">Nothing checked yet.</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="folder" data-size="16"></i><h3>Install path</h3></div>
+      <code id="modPath" class="path">—</code>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="info" data-size="16"></i><h3>Source</h3></div>
+      <p class="muted small">
+        Updates come from the official Monolith release feed. This is fixed by
+        the build so nobody can be talked into pointing their launcher somewhere
+        else.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------- ACCOUNT -->
+  <section class="page" id="page-account">
+    <header class="page-head">
+      <h1>Account</h1>
+      <p>Your key decides which role badge shows above your head in game.</p>
+    </header>
+
+    <label class="field">
+      <span>Access key</span>
+      <div class="inline">
+        <input id="key" type="text" spellcheck="false" autocomplete="off"
+               placeholder="MONO-XXXXX-XXXXX-XXXXX-XXXXX" />
+        <button id="keyCheck" class="ghost"><i data-icon="check"></i><span>Verify</span></button>
+      </div>
+    </label>
+
+    <div id="keyResult" class="status">
+      <i data-icon="info" data-size="16"></i><span id="keyResultText">Not verified yet.</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="key" data-size="16"></i><h3>Getting a key</h3></div>
+      <ol class="steps">
+        <li>Run <code>/getkey</code> in the Monolith Discord. It arrives by DM.</li>
+        <li>Paste it above and press Verify.</li>
+        <li>In game, open the slate, go to <strong>Status</strong>, copy your <strong>Player Id</strong>.</li>
+        <li>Run <code>/link &lt;id&gt;</code> in Discord so your badge knows who you are.</li>
+      </ol>
+      <p class="muted small">
+        The key never leaves this machine. It is hashed locally and only the hash
+        is compared against the published list.
+      </p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ SETTINGS -->
+  <section class="page" id="page-settings">
+    <header class="page-head">
+      <h1>Settings</h1>
+      <p>Where the game lives and where updates come from.</p>
+    </header>
+
+    <label class="field">
+      <span>Gorilla Tag folder</span>
+      <div class="inline">
+        <input id="gameDir" type="text" spellcheck="false" />
+        <button id="detect" class="ghost"><i data-icon="search"></i><span>Detect</span></button>
+        <button id="browse" class="ghost"><i data-icon="folder"></i><span>Browse</span></button>
+      </div>
+    </label>
+
+    <label class="check">
+      <input id="autoUpdate" type="checkbox" />
+      <span>Update the mod automatically before launching</span>
+    </label>
+
+    <div class="actions">
+      <button id="save" class="primary"><i data-icon="check"></i><span>Save</span></button>
+      <button id="reset" class="ghost"><i data-icon="refresh"></i><span>Reset to defaults</span></button>
+    </div>
+
+    <div id="settingsSaved" class="status hidden">
+      <i data-icon="check" data-size="16"></i><span>Saved.</span>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------------- ABOUT -->
+  <section class="page" id="page-about">
+    <header class="page-head">
+      <h1>About</h1>
+      <p>What this does, and what it does not.</p>
+    </header>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="shield" data-size="16"></i><h3>What the key is for</h3></div>
+      <p>
+        The key identifies you, so the mod can show the right Discord role badge
+        above your head. Badges are looked up per player from a published list,
+        never announced by the player themselves, so nobody can award themselves
+        one.
+      </p>
+      <p class="muted small">
+        It is not strong access control. If a release is public, the file can be
+        fetched without this launcher. Treat the key as who you are, not whether
+        you are allowed in.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="play" data-size="16"></i><h3>How it starts the game</h3></div>
+      <p>
+        On the Steam version, Play hands off to Steam rather than running the
+        game directly. Gorilla Tag signs in to the game servers with a Steam
+        ticket, and that only exists when Steam started the game — launched any
+        other way it loads fine but never connects.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><i data-icon="package" data-size="16"></i><h3>Updating</h3></div>
+      <p>
+        Downloads are rejected unless they are real Windows binaries, and the new
+        file is only swapped in once it has arrived intact — a failed update
+        leaves the working version alone. Close Gorilla Tag before updating, or
+        Windows will not let the file be replaced.
+      </p>
+    </div>
+
+    <div class="card stat"><span class="label">Launcher</span><strong id="aboutVersion">—</strong></div>
+  </section>
+
+</main>
+
+<script src="icons.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>
